@@ -8,18 +8,105 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenSSL 인증서 생성기</title>
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--paper:#fff;--ink:#17263b;--muted:#64748b;--line:#dbe3ed;--blue:#1756ba;--soft:#eaf2ff;--green:#067759}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,'Malgun Gothic',sans-serif}header{background:#142641;color:white;padding:22px max(24px,calc((100vw - 1260px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}header h1{font-size:23px;margin:0;font-weight:750}header p{color:#b8c9e2;margin:4px 0 0;font-size:13px}.chip{border:1px solid #507199;border-radius:20px;padding:6px 12px;white-space:nowrap;color:#d5f7e8;font-size:12px}main{max-width:1308px;margin:24px auto;padding:0 24px 35px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 4px 16px #18304d08;overflow:hidden}.section{padding:20px 22px;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0}h2{font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px}h2 span{color:var(--blue);background:var(--soft);width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-size:12px}h3{font-size:14px;margin:0 0 10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px}.wide{grid-column:1/-1}label{display:block;font-weight:650;font-size:13px}input,select,textarea{width:100%;margin-top:5px;padding:10px 11px;border:1px solid #cbd6e3;border-radius:7px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#2866c4;box-shadow:0 0 0 3px #2866c418}textarea{resize:vertical;min-height:84px}small,.muted{color:var(--muted);font-weight:400;font-size:12px}small{display:block;margin-top:4px}.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}.type{cursor:pointer;text-align:left;background:white;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--ink);font:inherit}.type b{display:block;font-size:13px}.type small{margin:2px 0 0}.type.active{background:var(--soft);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}button{cursor:pointer;font:inherit;font-weight:650;border-radius:7px;border:1px solid var(--line);padding:9px 13px;background:white;color:var(--ink)}button:hover{background:#f0f5fc}button:disabled{cursor:not-allowed;opacity:.48}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#114795}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.generate{padding:13px 18px;flex:1}.note{background:#f0f5fb;border:1px solid #d9e5f3;padding:11px 12px;border-radius:8px;color:#405675;font-size:12px;margin:12px 0 0}.warning{background:#fff6e8;border-color:#f1d49d;color:#825016}.error{color:#a22130;background:#fff1f2;border:1px solid #f5c3ca;padding:12px;border-radius:7px;margin-top:12px;white-space:pre-wrap}.success{color:var(--green);font-weight:650}.status{font-size:13px;margin-top:10px;min-height:18px}.right{position:sticky;top:16px}.empty{padding:32px 10px;text-align:center;color:var(--muted);border:1px dashed #cbd6e3;border-radius:9px}.empty strong{display:block;color:#405675;margin-bottom:7px}.files{display:grid;gap:8px}.file{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);padding:10px;border-radius:8px}.file strong{overflow-wrap:anywhere;font-size:13px}.file .actions{flex-shrink:0}.file button{font-size:12px;padding:6px 9px}.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 8px}.tabs button{font-size:12px;padding:6px 10px}.tabs button.active{background:var(--soft);color:var(--blue);border-color:#9ab9e9}.code{background:#14243a;color:#e1edfc;border-radius:8px;padding:13px;white-space:pre-wrap;overflow:auto;word-break:break-all;font:11px/1.65 ui-monospace,Consolas,monospace;max-height:300px;margin:8px 0 0}.summary{display:grid;grid-template-columns:100px 1fr;gap:6px;font-size:12px;margin:10px 0}.summary dt{color:var(--muted)}.summary dd{margin:0;overflow-wrap:anywhere}.check{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500}.check input{width:auto;margin:0}.sanrow{display:grid;grid-template-columns:100px 1fr 32px;gap:7px;align-items:center;margin-bottom:7px}.sanrow input,.sanrow select{margin:0}.sanrow button{padding:7px 0}.subhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.subhead h3{margin:0}.hide,[hidden]{display:none!important}footer{color:var(--muted);font-size:12px;margin-top:17px;text-align:center} @media(max-width:900px){.layout{grid-template-columns:1fr}.right{position:static}}@media(max-width:510px){main{padding:0 10px}header{padding:15px;align-items:flex-start;flex-direction:column}.section{padding:15px}.fields{grid-template-columns:1fr}.types{grid-template-columns:1fr 1fr}.file{flex-wrap:wrap}.sanrow{grid-template-columns:80px 1fr 28px}}
+
+/* Full-width, three-column certificate workspace. Keep common header styles intact. */
+:root{--ssl-header-height:64px;--ssl-gap:12px}
+main{width:100%;max-width:none;margin:8px 0 0;padding:0;min-width:0}
+main .layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--ssl-gap);align-items:start;min-width:0}
+main .form-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ssl-gap);margin:0;min-width:0;min-height:0;align-items:start}
+main .panel{min-width:0}
+main .section{padding:12px 14px}
+main h2{font-size:15px;margin:0 0 9px;gap:6px}
+main h2 span:not(.ssl-help){width:23px;height:23px}
+main h3{font-size:12px;margin:0 0 6px}
+main .fields{gap:8px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+main .fields>label{min-width:0;line-height:1.35}
+main label{font-size:12px}
+main input:not([type=checkbox]),main select,main textarea{margin-top:3px;padding:6px 8px;font-size:12px;min-width:0;min-height:32px}
+main input[type=number]{padding-right:4px}
+main small,main .muted{font-size:11px;line-height:1.4}
+main small{margin-top:3px}
+main .types{gap:6px}
+main .type{padding:8px 9px;min-width:0}
+main .type b{font-size:12px}
+main .type small{font-size:10px}
+main button{padding:6px 10px}
+main .generate{padding:9px 10px;min-width:0}
+main .note{font-size:11px;line-height:1.4;padding:7px 9px;margin:7px 0 0}
+main .status{font-size:11px;min-height:0;margin:5px 0 0}
+main .status:empty{display:none}
+main .error{padding:7px}
+main #csruse{margin-top:8px!important}
+main #sans+.check{margin-top:4px}
+main #autosanwrap+small{margin-bottom:3px}
+main #autosanwrap~.fields{margin-top:8px!important}
+main .sanrow{grid-template-columns:minmax(58px,90px) minmax(0,1fr) 28px;gap:5px;margin-bottom:5px}
+main .sanrow input,main .sanrow select{margin:0}
+main .sanrow button{padding:4px 0}
+main .subhead{margin-bottom:5px}
+main .check{font-size:11px;line-height:1.4}
+main .right{position:sticky;top:calc(var(--ssl-header-height) + 8px)}
+main .empty{padding:22px 9px}
+main .summary{grid-template-columns:88px minmax(0,1fr);gap:3px 6px;font-size:11px;line-height:1.35;margin:7px 0}
+main .files{gap:4px}
+main .file{padding:5px 7px;gap:5px}
+main .file>div{min-width:0}
+main .file strong{font-size:12px}
+main .file small{font-size:10px;margin-top:0}
+main .file button,main .tabs button{font-size:11px;padding:4px 7px;flex-shrink:0}
+main #zip{margin-top:7px!important}
+main .tabs{gap:4px;margin:7px 0 5px}
+main .code{font-size:10px;line-height:1.45;padding:8px;margin-top:5px;max-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
+main #commands{max-height:105px;word-break:normal}
+main .command-section summary{cursor:pointer;font-size:13px;font-weight:700;margin-bottom:6px}
+main .command-section details:not([open]) summary{margin-bottom:0}
+main footer{margin:4px 0 0;font-size:10px;line-height:1.35}
+main .ssl-help{display:inline-grid;place-items:center;vertical-align:middle;width:15px;height:15px;margin-left:4px;border-radius:50%;border:1px solid #9bb2d0;background:#f0f6ff;color:#245ba8;font:700 10px/1 system-ui,sans-serif;cursor:help;flex:0 0 auto;user-select:none}
+main .ssl-help:hover,main .ssl-help:focus-visible{background:#1756ba;color:white;outline:2px solid #91b8fa;outline-offset:2px}
+#ssl-tooltip{position:fixed;z-index:2147483001;width:max-content;max-width:min(330px,calc(100vw - 20px));padding:10px 12px;border-radius:8px;background:#172d49;color:#fff;box-shadow:0 6px 22px #14243a40;font:12px/1.6 system-ui,'Malgun Gothic',sans-serif;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none}
+@media(min-width:1100px){
+ main{display:flex;flex-direction:column;height:calc(100vh - var(--ssl-header-height) - 18px);height:calc(100dvh - var(--ssl-header-height) - 18px);min-height:0}
+ main .layout{flex:1;min-height:0;align-items:stretch}
+ main .form-columns{height:100%;align-items:stretch}
+ main .subject-column,main .right{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ main .settings-column{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ main .settings-scroll{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ main .action-section{flex:0 0 auto;border-top:1px solid var(--line);background:var(--paper);padding:9px 12px}
+ main .action-section .warning{font-size:10px}
+ main footer{flex-shrink:0}
+}
+@media(max-width:1099px){
+ main .layout{grid-template-columns:1fr}
+ main .right{position:static}
+ main .settings-scroll{overflow:visible}
+}
+@media(max-width:700px){
+ main .form-columns{grid-template-columns:1fr}
+ main .section{padding:12px}
+ main .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){main .fields{grid-template-columns:1fr}}
+@media(min-width:1100px) and (max-height:740px){
+ main .section{padding:9px 11px}
+ main h2{margin-bottom:6px}
+ main .fields{gap:5px 8px}
+ main .type{padding:6px}
+ main .action-section{padding:7px 10px}
+ main input:not([type=checkbox]),main select{min-height:29px;padding:4px 7px}
+}
+
 </style></head><body>
   <script>
     window.pageTitle = "OpenSSL";
-    window.pageVersion = "ver.2026.12.1";
+    window.pageVersion = "ver.2026.12.1.1";
   </script> 
   <script src="https://etech-symantec.github.io/header.js"></script>
-<main><div class="layout"><form id="form" class="panel" autocomplete="off"><div class="section"><h2><span>01</span> 인증서 유형</h2><div class="types" id="types"><button type="button" class="type active" data-type="server"><b>서버 인증서</b><small>Self-signed TLS / HTTPS</small></button><button type="button" class="type" data-type="client"><b>클라이언트 인증서</b><small>Self-signed / mTLS</small></button><button type="button" class="type" data-type="ca"><b>Root CA 인증서</b><small>자체 서명 루트 인증기관</small></button><button type="button" class="type" data-type="csr"><b>CSR 생성</b><small>외부 CA 서명 요청</small></button></div><div id="csruse" hidden style="margin-top:12px"><label>CSR 용도<select id="csrProfile"><option value="server">서버 TLS</option><option value="client">클라이언트 TLS</option><option value="ca">CA</option></select></label></div></div>
+<main><div class="layout"><form id="form" class="form-columns" autocomplete="off"><div class="panel input-column subject-column"><div class="section"><h2><span>01</span> 인증서 유형</h2><div class="types" id="types"><button type="button" class="type active" data-type="server"><b>서버 인증서</b><small>Self-signed TLS / HTTPS</small></button><button type="button" class="type" data-type="client"><b>클라이언트 인증서</b><small>Self-signed / mTLS</small></button><button type="button" class="type" data-type="ca"><b>Root CA 인증서</b><small>자체 서명 루트 인증기관</small></button><button type="button" class="type" data-type="csr"><b>CSR 생성</b><small>외부 CA 서명 요청</small></button></div><div id="csruse" hidden style="margin-top:12px"><label>CSR 용도<select id="csrProfile"><option value="server">서버 TLS</option><option value="client">클라이언트 TLS</option><option value="ca">CA</option></select></label></div></div>
 <div class="section"><h2><span>02</span> 인증서 주체 정보 (Subject)</h2><div class="fields"><label class="wide">Common Name (CN) *<input id="cn" required placeholder="예: proxy.example.com" maxlength="200"></label><label>Organization (O)<input id="org" placeholder="회사명"></label><label>Organizational Unit (OU)<input id="ou" placeholder="부서명"></label><label>Country (C)<input id="country" value="KR" maxlength="2" pattern="[A-Za-z]{2}" placeholder="KR"><small>ISO 2자리 국가 코드</small></label><label>State / Province (ST)<input id="st" placeholder="Seoul"></label><label>Locality (L)<input id="locality" placeholder="Gangnam-gu"></label><label>Email Address<input id="email" type="email" placeholder="admin@example.com"></label></div></div>
-<div class="section"><h2><span>03</span> 키 및 서명 설정</h2><div class="fields"><label>Key Algorithm<select id="alg"><option value="RSA">RSA</option><option value="ECDSA">ECDSA</option></select></label><label>Key Size / Curve<select id="bits"><option value="2048">2048 bits</option><option value="3072">3072 bits</option><option value="4096">4096 bits</option></select></label><label>Signature Hash<select id="hash"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option></select></label><label id="dayswrap">Validity (Days) *<input type="number" id="days" min="1" max="36500" value="365" required></label><label id="serialwrap" class="wide">Serial Number (HEX, 선택)<input id="serial" placeholder="비워두면 안전한 난수로 자동 생성" pattern="[0-9a-fA-F]{1,40}"><small>최대 20바이트, 양의 정수 (최상위 비트는 0)</small></label><label class="wide">개인키 저장 형식<select id="keyformat"><option value="plain">PKCS#8 PEM (암호화 없음)</option><option value="encrypted">Encrypted PKCS#8 PEM (AES-256-CBC / PBKDF2)</option></select></label><label class="wide" id="passwrap" hidden>개인키 암호 *<input type="password" id="password" minlength="8" placeholder="8자 이상 권장" autocomplete="new-password"><small>암호 분실 시 개인키를 복구할 수 없습니다.</small></label></div></div>
+</div><div class="panel input-column settings-column"><div class="settings-scroll"><div class="section"><h2><span>03</span> 키 및 서명 설정</h2><div class="fields"><label>Key Algorithm<select id="alg"><option value="RSA">RSA</option><option value="ECDSA">ECDSA</option></select></label><label>Key Size / Curve<select id="bits"><option value="2048">2048 bits</option><option value="3072">3072 bits</option><option value="4096">4096 bits</option></select></label><label>Signature Hash<select id="hash"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option></select></label><label id="dayswrap">Validity (Days) *<input type="number" id="days" min="1" max="36500" value="365" required></label><label id="serialwrap" class="wide">Serial Number (HEX, 선택)<input id="serial" placeholder="비워두면 안전한 난수로 자동 생성" pattern="[0-9a-fA-F]{1,40}"><small>최대 20바이트, 양의 정수 (최상위 비트는 0)</small></label><label class="wide">개인키 저장 형식<select id="keyformat"><option value="plain">PKCS#8 PEM (암호화 없음)</option><option value="encrypted">Encrypted PKCS#8 PEM (AES-256-CBC / PBKDF2)</option></select></label><label class="wide" id="passwrap" hidden>개인키 암호 *<input type="password" id="password" minlength="8" placeholder="8자 이상 권장" autocomplete="new-password"><small>암호 분실 시 개인키를 복구할 수 없습니다.</small></label></div></div>
 <div class="section"><h2><span>04</span> X.509 확장 설정</h2><div class="subhead"><h3>Subject Alternative Name (SAN)</h3><button type="button" id="addsan">+ 추가</button></div><div id="sans"></div><label class="check" id="autosanwrap"><input type="checkbox" id="autosan" checked> 서버용 SAN에 CN 자동 포함 (DNS 또는 IP)</label><small>HTTPS 서버는 CN만으로는 호스트 이름 검증이 되지 않습니다.</small><div class="fields" style="margin-top:14px"><label>Key Usage<select id="ku"><option value="auto">유형별 자동 설정</option><option value="ds">Digital Signature</option><option value="dske">Digital Signature + Key Encipherment</option><option value="ca">Certificate Sign + CRL Sign</option><option value="none">미포함</option></select></label><label>Extended Key Usage<select id="eku"><option value="auto">유형별 자동 설정</option><option value="server">Server Authentication</option><option value="client">Client Authentication</option><option value="both">Server + Client Authentication</option><option value="none">미포함</option></select></label><label id="pathwrap" hidden>CA Path Length<input id="pathlen" type="number" min="0" max="100" placeholder="제한 없음"></label></div></div>
-<div class="section"><div class="actions"><button type="submit" class="primary generate" id="generate">인증서 및 개인키 생성</button><button type="button" id="reset">초기화</button></div><div id="status" class="status" role="status" aria-live="polite"></div><div class="note warning">자체 서명 인증서는 기본적으로 신뢰되지 않습니다. 운영 환경에서는 신뢰 가능한 CA의 서명을 사용하세요. 개인키는 안전하게 보관하고 타인에게 전달하지 마세요.</div></div></form>
-<aside class="panel right"><div class="section"><h2>생성 결과</h2><div id="empty" class="empty"><strong>아직 생성된 파일이 없습니다.</strong>좌측 설정을 입력하고 생성 버튼을 눌러주세요.</div><div id="results" hidden><div class="success">✓ 생성 완료</div><dl id="summary" class="summary"></dl><div id="files" class="files"></div><button id="zip" type="button" class="primary" style="width:100%;margin-top:12px">전체 파일 ZIP 다운로드</button><div id="tabs" class="tabs"></div><div class="actions"><button id="copy" type="button">내용 복사</button></div><pre id="preview" class="code"></pre></div></div><div class="section"><h2>OpenSSL 확인 명령어</h2><div class="muted">다운로드한 파일을 OpenSSL에서 확인할 수 있습니다.</div><pre id="commands" class="code"></pre><div class="note">이 도구는 브라우저의 Web Crypto API로 표준 X.509 / PKCS#10 형식을 생성합니다. OpenSSL 실행파일이나 외부 서버가 필요하지 않습니다. 입력값과 개인키를 저장하거나 전송하지 않습니다.</div></div></aside></div><footer>독립 실행형 HTML · 외부 라이브러리 없음 · HTTPS 또는 로컬 파일에서 실행</footer></main>
+</div><div class="section action-section"><div class="actions"><button type="submit" class="primary generate" id="generate">인증서 및 개인키 생성</button><button type="button" id="reset">초기화</button></div><div id="status" class="status" role="status" aria-live="polite"></div><div class="note warning">자체 서명 인증서는 기본적으로 신뢰되지 않습니다. 운영 환경에서는 신뢰 가능한 CA의 서명을 사용하세요. 개인키는 안전하게 보관하고 타인에게 전달하지 마세요.</div></div></div></form>
+<aside class="panel right"><div class="section"><h2>생성 결과</h2><div id="empty" class="empty"><strong>아직 생성된 파일이 없습니다.</strong>좌측 설정을 입력하고 생성 버튼을 눌러주세요.</div><div id="results" hidden><div class="success">✓ 생성 완료</div><dl id="summary" class="summary"></dl><div id="files" class="files"></div><button id="zip" type="button" class="primary" style="width:100%;margin-top:12px">전체 파일 ZIP 다운로드</button><div id="tabs" class="tabs"></div><div class="actions"><button id="copy" type="button">내용 복사</button></div><pre id="preview" class="code"></pre></div></div><div class="section command-section"><details id="command-details" open><summary>OpenSSL 확인 명령어</summary><div class="muted">다운로드한 파일을 OpenSSL에서 확인할 수 있습니다.</div><pre id="commands" class="code"></pre><div class="note">이 도구는 브라우저의 Web Crypto API로 표준 X.509 / PKCS#10 형식을 생성합니다. OpenSSL 실행파일이나 외부 서버가 필요하지 않습니다. 입력값과 개인키를 저장하거나 전송하지 않습니다.</div></details></div></aside></div><footer>인증서 생성은 브라우저 내부에서 실행 · 개인키 전송 없음</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), enc=new TextEncoder(); let type='server', output=[], selected=0; const oidmap={CN:'2.5.4.3',O:'2.5.4.10',OU:'2.5.4.11',C:'2.5.4.6',ST:'2.5.4.8',L:'2.5.4.7',emailAddress:'1.2.840.113549.1.9.1'};
@@ -58,4 +145,60 @@ function show(r){output=r.files;$('empty').hidden=true;$('results').hidden=false
 function clearResult(){output=[];$('results').hidden=true;$('empty').hidden=false;$('preview').textContent='';$('files').replaceChildren();$('tabs').replaceChildren();$('summary').replaceChildren();$('status').textContent='';$('status').className='status';$('zip').onclick=null}
 $('form').addEventListener('submit',async e=>{e.preventDefault();clearResult();try{if(!globalThis.crypto?.subtle)throw Error('Web Crypto를 사용할 수 없습니다. 최신 Chrome/Edge에서 로컬 HTML 파일 또는 HTTPS로 접속하세요.');const v=snapshot();$('form').inert=true;$('generate').disabled=true;$('status').textContent='키 쌍 및 인증서 생성 중…';const r=await generate(v);show(r);$('status').textContent='생성 및 자체 서명 검증 완료';$('status').className='status success'}catch(e){$('status').textContent=e.message||String(e);$('status').className='status error'}finally{$('form').inert=false;$('generate').disabled=false}});
 $('types').addEventListener('click',e=>{let b=e.target.closest('[data-type]');if(b)updateType(b.dataset.type)});$('csrProfile').onchange=()=>updateType(type,false);$('alg').onchange=updateAlg;$('keyformat').onchange=()=>{let e=$('keyformat').value==='encrypted';$('passwrap').hidden=!e;$('password').required=e;$('password').disabled=!e;if(!e)$('password').value=''};$('addsan').onclick=()=>addSan();$('reset').onclick=()=>{$('form').reset();$('sans').replaceChildren();updateType('server');updateAlg();$('keyformat').onchange();clearResult()};$('copy').onclick=async()=>{let v=output[selected]?.data;if(typeof v!=='string')return;try{await navigator.clipboard.writeText(v)}catch{let a=document.createElement('textarea');a.value=v;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok){alert('복사할 수 없습니다. 다운로드 버튼을 이용하세요.');return}}$('copy').textContent='복사 완료';setTimeout(()=>$('copy').textContent='내용 복사',1000)};updateType('server');$('keyformat').onchange();
+</script>
+<script>
+(function(){
+ const tips={
+  csrProfile:"CSR을 어떤 인증서로 발급받을지 지정합니다.\n서버·클라이언트·CA 중 용도에 맞는 확장 정보를 요청합니다. 최종 반영은 서명 기관의 정책에 따릅니다.",
+  cn:"인증서의 대표 이름입니다.\n서버라면 실제 접속 도메인 또는 IP, CA라면 기관 이름을 입력합니다. HTTPS 이름 검증에는 SAN도 필요합니다.",
+  org:"인증서 소유 회사 또는 기관명입니다.\n인증서의 관리 주체를 식별하기 위해 사용하며, 자체 서명에서는 선택 사항입니다.",
+  ou:"부서 또는 팀 이름입니다.\n같은 회사의 여러 인증서를 구분할 때 유용한 선택 항목입니다.",
+  country:"국가를 나타내는 ISO 3166-1 두 글자 코드입니다.\n대한민국은 KR입니다. 주체 정보의 지역을 식별합니다.",
+  st:"시·도 또는 주 이름입니다.\n예: Seoul, Gyeonggi-do. 조직의 소재지를 나타내는 선택 항목입니다.",
+  locality:"시·군·구 등 도시 또는 지역명입니다.\n예: Gangnam-gu. 소재지 정보를 상세하게 표현합니다.",
+  email:"인증서 담당자 이메일 주소입니다.\n담당자 식별에 사용하며, 서버 이름 검증에는 사용되지 않습니다. 선택 사항입니다.",
+  alg:"공개키와 개인키를 생성하는 암호 알고리즘입니다.\nRSA는 장비 호환성이 넓고, ECDSA는 비교적 짧은 키로 효율적인 서명을 제공합니다.",
+  bits:"키 크기 또는 타원곡선을 선택합니다.\nRSA 2048은 일반적인 호환성 기준, 3072/4096은 더 큰 키를 사용합니다. ECDSA P-256은 일반적인 선택입니다. 장비 지원 여부를 확인하세요.",
+  hash:"인증서 또는 CSR 서명에 사용되는 해시 알고리즘입니다.\n서명 무결성 검증에 필요하며 SHA-256이 일반적입니다. 큰 해시가 키 자체의 보안 강도를 높이는 것은 아닙니다.",
+  days:"인증서를 사용할 수 있는 기간(일)입니다.\n기간이 지나면 만료되어 신뢰 검증에 실패할 수 있습니다. 자체 서명 기간이며 운영 환경에서는 발급·장비 정책을 따르세요.",
+  serial:"발급자가 인증서를 구분하기 위한 고유 번호입니다.\n폐기 및 추적에 사용합니다. 비워두면 난수로 생성되며, 직접 입력 시 동일 발급자에서 중복되지 않게 하세요.",
+  keyformat:"개인키 파일의 저장 방식을 지정합니다.\n암호화 없음은 장비 자동 기동에 편리하지만 파일 보호가 필요합니다. 암호화 형식은 유출 시 보호에 도움이 되며 장비의 지원 여부를 확인해야 합니다.",
+  password:"개인키 파일 암호화에 사용되는 암호입니다.\n키를 읽거나 사용할 때 필요할 수 있습니다. 8자 이상을 입력하고 안전하게 보관하세요. 잊어버리면 복구할 수 없습니다.",
+  autosan:"CN을 DNS 또는 IP SAN에도 자동으로 추가합니다.\n현대 TLS 클라이언트는 주로 SAN으로 접속 이름을 검증하므로 서버 인증서에는 켜 두는 것이 좋습니다.",
+  ku:"키를 어떤 암호 작업에 사용할 수 있는지 제한합니다.\nDigital Signature는 서명, Key Encipherment는 RSA 키 전달, Certificate Sign/CRL Sign은 CA 서명 용도입니다. 일반적으로 자동 설정을 권장합니다.",
+  eku:"인증서가 어떤 서비스에서 사용 가능한지 제한합니다.\nHTTPS는 Server Authentication, mTLS 사용자·장치 인증은 Client Authentication을 사용합니다. 일반적으로 자동 설정을 권장합니다.",
+  pathlen:"이 CA 아래에 추가로 허용되는 비자체발행 중간 CA의 최대 깊이입니다.\n0이면 일반 최종 인증서 서명은 가능하지만 중간 CA는 허용하지 않습니다. 비워두면 길이 제한을 넣지 않습니다."
+ };
+ const sanTip="인증서가 유효한 추가 이름 목록입니다.\nDNS: 도메인/호스트명, IP: 접속 IP, Email: 이메일, URI: 서비스 식별 주소입니다. 실제 접속하는 이름을 모두 넣어야 TLS 이름 검증 오류를 방지할 수 있습니다.";
+ const typeTips={
+  server:"HTTPS·Proxy·웹 관리 콘솔 등 서버의 신원을 증명하는 인증서입니다. 이 도구는 자체 서명 인증서를 생성하므로 클라이언트에 별도의 신뢰 설정이 필요합니다.",
+  client:"mTLS 등에서 접속하는 사용자나 장치의 신원을 증명합니다. 상대 서버에 해당 인증서를 신뢰하도록 설정해야 합니다.",
+  ca:"다른 인증서를 서명할 수 있는 자체 서명 루트 CA입니다. CA 개인키가 유출되면 신뢰 체계 전체가 위험하므로 특별히 안전하게 보관해야 합니다.",
+  csr:"외부 인증기관에 제출할 공개키 및 주체 정보가 포함된 서명 요청입니다. CSR 자체는 인증서가 아니며 개인키는 제출하지 않습니다."
+ };
+ const tip=document.createElement("div");tip.id="ssl-tooltip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.append(tip);
+ let active=null,pinned=false;
+ function place(){if(!active||tip.hidden)return;const a=active.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;const header=document.querySelector(".header-wrap");const topLimit=Math.max(8,header?header.getBoundingClientRect().bottom+6:8);if(a.bottom<topLimit||a.top>innerHeight){hide();return}const x=Math.max(8,Math.min(innerWidth-w-8,a.left+a.width/2-w/2));let y=a.bottom+8;if(y+h>innerHeight-8)y=a.top-h-8;y=Math.max(Math.min(topLimit,innerHeight-h-8),Math.min(y,innerHeight-h-8));tip.style.left=x+"px";tip.style.top=y+"px";}
+ function hide(){if(active)active.removeAttribute("aria-describedby");active=null;pinned=false;tip.hidden=true}
+ function show(el,msg,pin=false){if(active&&active!==el)hide();active=el;pinned=pin;tip.textContent=msg;tip.hidden=false;el.setAttribute("aria-describedby","ssl-tooltip");place()}
+ function bind(el,msg,interactive=false){el.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"&&!pinned)show(el,msg)});el.addEventListener("pointerleave",()=>{if(active===el&&!pinned&&document.activeElement!==el)hide()});el.addEventListener("focus",()=>show(el,msg));el.addEventListener("blur",()=>{if(active===el&&!pinned)hide()});if(interactive){const toggle=e=>{e.preventDefault();e.stopPropagation();if(active===el&&pinned)hide();else show(el,msg,true)};el.addEventListener("click",toggle);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")toggle(e)})}}
+ function help(label,msg,anchor=null){if(!label)return;const b=document.createElement("span");b.className="ssl-help";b.textContent="?";b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label","도움말: "+msg);if(anchor)anchor.before(b);else label.append(b);bind(b,msg,true)}
+ for(const [id,msg] of Object.entries(tips)){const control=document.getElementById(id);const label=control?.closest("label");if(label)help(label,msg,control.type==="checkbox"?null:control)}
+ help(document.querySelector("#addsan")?.parentElement.querySelector("h3"),sanTip);
+ for(const b of document.querySelectorAll("#types [data-type]")){bind(b,typeTips[b.dataset.type]);b.setAttribute("title",typeTips[b.dataset.type])}
+ document.addEventListener("pointerdown",e=>{if(active&&!active.contains(e.target))hide()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+ window.addEventListener("resize",place);document.addEventListener("scroll",place,true);
+ function measure(){const h=document.querySelector(".header-wrap")||document.querySelector("header");document.documentElement.style.setProperty("--ssl-header-height",(h?Math.ceil(h.getBoundingClientRect().height):0)+"px");place()}
+ function init(){measure();const h=document.querySelector(".header-wrap")||document.querySelector("header");if(h&&window.ResizeObserver)new ResizeObserver(measure).observe(h);if(document.fonts?.ready)document.fonts.ready.then(measure)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ window.addEventListener("resize",measure);window.addEventListener("load",measure,{once:true});
+ // Keep the important file downloads visible after generation; commands remain accessible.
+ const results=document.getElementById("results"),details=document.getElementById("command-details"),right=document.querySelector("main .right");
+ if(results&&details)new MutationObserver(()=>{details.open=results.hidden;if(!results.hidden&&right)right.scrollTop=0}).observe(results,{attributes:true,attributeFilter:["hidden"]});
+ // Explain dynamically added SAN fields without changing their input/validation.
+ const sans=document.getElementById("sans");
+ function decorateSAN(){for(const row of sans.querySelectorAll(".sanrow")){const s=row.querySelector("select"),i=row.querySelector("input"),b=row.querySelector("button");if(!s||s.dataset.sslHelp)continue;s.dataset.sslHelp="1";s.title="DNS: 도메인, IP: IP 주소, Email: 이메일, URI: 서비스 URI";i.title="선택한 SAN 유형에 해당하는 실제 접속 이름 또는 식별값";b.title="이 SAN 항목 삭제";const placeholder=()=>{i.placeholder=({DNS:"예: proxy.example.com",IP:"예: 192.0.2.10",Email:"예: admin@example.com",URI:"예: https://example.com"})[s.value]||"SAN 값"};s.addEventListener("change",placeholder);placeholder()}}
+ if(sans){new MutationObserver(decorateSAN).observe(sans,{childList:true});decorateSAN()}
+})();
 </script></body></html>
